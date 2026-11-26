@@ -1,5 +1,6 @@
 import { CollectForm } from "@/components/collect-form";
 import { CruxScopeTabs } from "@/components/crux-scope-tabs";
+import { FormFactorLabel } from "@/components/form-factor-label";
 import {
   Card,
   CardContent,
@@ -66,7 +67,9 @@ function ChartsGrid({
       {result.records.map((record) => (
         <Card key={record.formFactor}>
           <CardHeader>
-            <CardTitle>{formatFormFactor(record.formFactor)}</CardTitle>
+            <CardTitle>
+              <FormFactorLabel formFactor={record.formFactor} />
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <VitalsDistributionChart
@@ -82,6 +85,14 @@ function ChartsGrid({
                 p75: record.metrics.cls,
                 distribution: record.metrics.clsDistribution,
               }}
+              fcp={{
+                p75: record.metrics.fcp,
+                distribution: record.metrics.fcpDistribution,
+              }}
+              ttfb={{
+                p75: record.metrics.ttfb,
+                distribution: record.metrics.ttfbDistribution,
+              }}
             />
           </CardContent>
         </Card>
@@ -89,7 +100,9 @@ function ChartsGrid({
       {result.errors.map((error) => (
         <Card key={error.formFactor}>
           <CardHeader>
-            <CardTitle>{formatFormFactor(error.formFactor)}</CardTitle>
+            <CardTitle>
+              <FormFactorLabel formFactor={error.formFactor} />
+            </CardTitle>
             <CardDescription>{error.message}</CardDescription>
           </CardHeader>
         </Card>
@@ -220,13 +233,15 @@ export function CurrentMonthChartsFallback({ siteId }: { siteId: string }) {
           <SnapshotAction siteId={siteId} />
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          {["Phone", "Desktop"].map((label) => (
-            <Card key={label}>
+          {(["PHONE", "DESKTOP"] as const).map((formFactor) => (
+            <Card key={formFactor}>
               <CardHeader>
-                <CardTitle>{label}</CardTitle>
+                <CardTitle>
+                  <FormFactorLabel formFactor={formFactor} />
+                </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
-                {["LCP", "INP", "CLS"].map((metric) => (
+                {["LCP", "INP", "CLS", "FCP", "TTFB"].map((metric) => (
                   <div key={metric} className="flex flex-col gap-2">
                     <div className="h-4 w-24 animate-pulse rounded bg-muted" />
                     <div className="h-3 w-full animate-pulse rounded-full bg-muted" />

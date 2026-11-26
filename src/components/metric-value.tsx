@@ -1,25 +1,17 @@
-import { Badge } from "@/components/ui/badge";
+import { RatingBadge } from "@/components/rating-badge";
 import {
   formatCls,
+  formatFcp,
   formatInp,
   formatLcp,
+  formatTtfb,
   rateCls,
+  rateFcp,
   rateInp,
   rateLcp,
+  rateTtfb,
   type VitalRating,
 } from "@/lib/vitals";
-
-function ratingVariant(rating: VitalRating) {
-  if (rating === "good") return "secondary" as const;
-  if (rating === "poor") return "destructive" as const;
-  return "outline" as const;
-}
-
-function ratingLabel(rating: VitalRating) {
-  if (rating === "good") return "Good";
-  if (rating === "poor") return "Poor";
-  return "Needs improvement";
-}
 
 export function MetricValue({
   label,
@@ -33,11 +25,9 @@ export function MetricValue({
   return (
     <div className="flex flex-col gap-1">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="flex items-center gap-2 text-sm font-medium">
-        {value}
-        {rating ? (
-          <Badge variant={ratingVariant(rating)}>{ratingLabel(rating)}</Badge>
-        ) : null}
+      <span className="flex items-center justify-end gap-2 text-sm font-medium">
+        <span className="tabular-nums">{value}</span>
+        {rating ? <RatingBadge rating={rating} /> : null}
       </span>
     </div>
   );
@@ -69,6 +59,26 @@ export function ClsValue({ value }: { value: number | null }) {
       label="CLS"
       value={formatCls(value)}
       rating={value === null ? null : rateCls(value)}
+    />
+  );
+}
+
+export function FcpValue({ milliseconds }: { milliseconds: number | null }) {
+  return (
+    <MetricValue
+      label="FCP"
+      value={formatFcp(milliseconds)}
+      rating={milliseconds === null ? null : rateFcp(milliseconds)}
+    />
+  );
+}
+
+export function TtfbValue({ milliseconds }: { milliseconds: number | null }) {
+  return (
+    <MetricValue
+      label="TTFB"
+      value={formatTtfb(milliseconds)}
+      rating={milliseconds === null ? null : rateTtfb(milliseconds)}
     />
   );
 }

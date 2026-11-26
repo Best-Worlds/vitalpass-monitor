@@ -5,9 +5,13 @@ export type NormalizedCruxMetrics = {
   lcp: number | null;
   inp: number | null;
   cls: number | null;
+  fcp: number | null;
+  ttfb: number | null;
   lcpDistribution: VitalsDistribution | null;
   inpDistribution: VitalsDistribution | null;
   clsDistribution: VitalsDistribution | null;
+  fcpDistribution: VitalsDistribution | null;
+  ttfbDistribution: VitalsDistribution | null;
   collectionPeriod: string;
   raw: unknown;
 };
@@ -134,9 +138,13 @@ export function parseCruxResponse(body: unknown): NormalizedCruxMetrics {
     lcp: readP75(metrics.largest_contentful_paint),
     inp: readP75(metrics.interaction_to_next_paint),
     cls: readP75(metrics.cumulative_layout_shift),
+    fcp: readP75(metrics.first_contentful_paint),
+    ttfb: readP75(metrics.experimental_time_to_first_byte),
     lcpDistribution: readDistribution(metrics.largest_contentful_paint),
     inpDistribution: readDistribution(metrics.interaction_to_next_paint),
     clsDistribution: readDistribution(metrics.cumulative_layout_shift),
+    fcpDistribution: readDistribution(metrics.first_contentful_paint),
+    ttfbDistribution: readDistribution(metrics.experimental_time_to_first_byte),
     collectionPeriod,
     raw: body,
   };

@@ -62,7 +62,7 @@ function SavingSnapshotOverlay() {
         <Loader2Icon className="size-6 animate-spin text-muted-foreground" />
         <p className="text-sm font-medium">Saving snapshot…</p>
         <p className="text-sm text-muted-foreground">
-          Fetching origin and home for phone and desktop.
+          Fetching origin and home for mobile and desktop.
         </p>
       </div>
     </div>

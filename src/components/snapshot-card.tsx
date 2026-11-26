@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { CruxScopeTabs } from "@/components/crux-scope-tabs";
 import { DeleteSnapshotButton } from "@/components/delete-snapshot-button";
+import { FormFactorLabel } from "@/components/form-factor-label";
 import {
   Card,
   CardContent,
@@ -15,7 +16,6 @@ import {
 import { VitalsDistributionChart } from "@/components/vitals-distribution-chart";
 import {
   CRUX_FORM_FACTORS,
-  formatFormFactor,
   tryParseCruxResponse,
   type CruxFormFactor,
 } from "@/lib/crux";
@@ -66,7 +66,9 @@ function RecordCard({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{formatFormFactor(formFactor)}</CardTitle>
+          <CardTitle>
+            <FormFactorLabel formFactor={formFactor} />
+          </CardTitle>
           <CardDescription>Not included in this snapshot.</CardDescription>
         </CardHeader>
       </Card>
@@ -79,7 +81,9 @@ function RecordCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{formatFormFactor(formFactor)}</CardTitle>
+        <CardTitle>
+          <FormFactorLabel formFactor={formFactor} />
+        </CardTitle>
         {period ? (
           <CardDescription>{formatCollectionPeriod(period)}</CardDescription>
         ) : null}
@@ -101,6 +105,14 @@ function RecordCard({
             cls={{
               p75: metrics.cls,
               distribution: metrics.clsDistribution,
+            }}
+            fcp={{
+              p75: metrics.fcp,
+              distribution: metrics.fcpDistribution,
+            }}
+            ttfb={{
+              p75: metrics.ttfb,
+              distribution: metrics.ttfbDistribution,
             }}
           />
         </CardContent>

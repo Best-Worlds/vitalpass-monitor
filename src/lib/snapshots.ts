@@ -24,6 +24,8 @@ export type SnapshotRecordView = {
   lcp: number | null;
   inp: number | null;
   cls: number | null;
+  fcp: number | null;
+  ttfb: number | null;
   collectionPeriod: string | null;
   error: string | null;
   raw: unknown;

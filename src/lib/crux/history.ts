@@ -7,6 +7,8 @@ export type CruxHistoryPoint = {
   lcp: number | null;
   inp: number | null;
   cls: number | null;
+  fcp: number | null;
+  ttfb: number | null;
 };
 
 const cruxDateSchema = z.object({
@@ -39,6 +41,8 @@ const historyResponseSchema = z.object({
         largest_contentful_paint: metricTimeseriesSchema.optional(),
         interaction_to_next_paint: metricTimeseriesSchema.optional(),
         cumulative_layout_shift: metricTimeseriesSchema.optional(),
+        first_contentful_paint: metricTimeseriesSchema.optional(),
+        experimental_time_to_first_byte: metricTimeseriesSchema.optional(),
       })
       .optional(),
   }),
@@ -109,6 +113,8 @@ export function parseCruxHistoryResponse(body: unknown): CruxHistoryPoint[] {
       lcp: readSeries(metrics?.largest_contentful_paint, index),
       inp: readSeries(metrics?.interaction_to_next_paint, index),
       cls: readSeries(metrics?.cumulative_layout_shift, index),
+      fcp: readSeries(metrics?.first_contentful_paint, index),
+      ttfb: readSeries(metrics?.experimental_time_to_first_byte, index),
     });
   });
 

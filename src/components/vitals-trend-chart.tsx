@@ -5,14 +5,18 @@ import { useState, type MouseEvent } from "react";
 import type { CruxHistoryPoint } from "@/lib/crux/history";
 import {
   clsThresholds,
+  fcpThresholds,
   formatCls,
+  formatFcp,
   formatInp,
   formatLcp,
+  formatTtfb,
   inpThresholds,
   lcpThresholds,
+  ttfbThresholds,
 } from "@/lib/vitals";
 
-type MetricKey = "lcp" | "inp" | "cls";
+type MetricKey = "lcp" | "inp" | "cls" | "fcp" | "ttfb";
 
 type Thresholds = { good: number; needsImprovement: number };
 
@@ -25,6 +29,8 @@ const METRICS: {
   { key: "lcp", label: "LCP", format: formatLcp, thresholds: lcpThresholds },
   { key: "inp", label: "INP", format: formatInp, thresholds: inpThresholds },
   { key: "cls", label: "CLS", format: formatCls, thresholds: clsThresholds },
+  { key: "fcp", label: "FCP", format: formatFcp, thresholds: fcpThresholds },
+  { key: "ttfb", label: "TTFB", format: formatTtfb, thresholds: ttfbThresholds },
 ];
 
 const ZONES = [
@@ -34,7 +40,7 @@ const ZONES = [
 ] as const;
 
 const SERIES = [
-  { key: "phone", label: "Phone", color: "#2563eb" },
+  { key: "phone", label: "Mobile", color: "#2563eb" },
   { key: "desktop", label: "Desktop", color: "#d946ef" },
 ] as const;
 
@@ -248,7 +254,7 @@ function MetricLine({
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         className="h-40 w-full"
         role="img"
-        aria-label={`${label} for phone and desktop`}
+        aria-label={`${label} for mobile and desktop`}
       >
         {zones.map((zone) => {
           const y = yAt(zone.to);

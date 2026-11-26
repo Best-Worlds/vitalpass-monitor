@@ -15,6 +15,8 @@ const METRICS = [
   "largest_contentful_paint",
   "interaction_to_next_paint",
   "cumulative_layout_shift",
+  "first_contentful_paint",
+  "experimental_time_to_first_byte",
 ] as const;
 
 export const CRUX_FORM_FACTORS = ["PHONE", "DESKTOP"] as const;
@@ -44,7 +46,7 @@ type QueryUrlRecordInput = {
 };
 
 export function formatFormFactor(formFactor: CruxFormFactor): string {
-  return formFactor === "PHONE" ? "Phone" : "Desktop";
+  return formFactor === "PHONE" ? "Mobile" : "Desktop";
 }
 
 export function formatCruxScope(scope: "ORIGIN" | "HOME"): string {

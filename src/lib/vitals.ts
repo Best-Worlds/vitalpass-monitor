@@ -9,6 +9,8 @@ export type VitalsDistribution = {
 export const lcpThresholds = { good: 2500, needsImprovement: 4000 } as const;
 export const inpThresholds = { good: 200, needsImprovement: 500 } as const;
 export const clsThresholds = { good: 0.1, needsImprovement: 0.25 } as const;
+export const fcpThresholds = { good: 1800, needsImprovement: 3000 } as const;
+export const ttfbThresholds = { good: 800, needsImprovement: 1800 } as const;
 
 export function rateLcp(milliseconds: number): VitalRating {
   if (milliseconds <= lcpThresholds.good) return "good";
@@ -25,6 +27,18 @@ export function rateInp(milliseconds: number): VitalRating {
 export function rateCls(value: number): VitalRating {
   if (value <= clsThresholds.good) return "good";
   if (value <= clsThresholds.needsImprovement) return "needs-improvement";
+  return "poor";
+}
+
+export function rateFcp(milliseconds: number): VitalRating {
+  if (milliseconds <= fcpThresholds.good) return "good";
+  if (milliseconds <= fcpThresholds.needsImprovement) return "needs-improvement";
+  return "poor";
+}
+
+export function rateTtfb(milliseconds: number): VitalRating {
+  if (milliseconds <= ttfbThresholds.good) return "good";
+  if (milliseconds <= ttfbThresholds.needsImprovement) return "needs-improvement";
   return "poor";
 }
 
@@ -52,6 +66,16 @@ export function formatInp(milliseconds: number | null): string {
 export function formatCls(value: number | null): string {
   if (value === null) return "—";
   return value.toFixed(2);
+}
+
+export function formatFcp(milliseconds: number | null): string {
+  if (milliseconds === null) return "—";
+  return `${(milliseconds / 1000).toFixed(2)} s`;
+}
+
+export function formatTtfb(milliseconds: number | null): string {
+  if (milliseconds === null) return "—";
+  return `${(milliseconds / 1000).toFixed(2)} s`;
 }
 
 export function formatCollectionPeriod(period: string): string {

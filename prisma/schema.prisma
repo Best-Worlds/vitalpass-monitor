@@ -69,6 +69,8 @@ model CruxRecord {
   lcp              Float?
   inp              Float?
   cls              Float?
+  fcp              Float?
+  ttfb             Float?
   collectionPeriod String?
   error            String?
   raw              Json?
