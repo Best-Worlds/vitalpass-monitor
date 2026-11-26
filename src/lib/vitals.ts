@@ -53,6 +53,24 @@ export function leavesGoodRange(metrics: {
   return false;
 }
 
+export type CwvStatus = "pass" | "fail";
+
+/** Pass only when every record with CWV data stays in the good range. */
+export function assessCwVStatus(
+  records: Array<{ lcp: number | null; inp: number | null; cls: number | null }>,
+): CwvStatus | null {
+  const assessed = records.filter(
+    (record) =>
+      record.lcp !== null || record.inp !== null || record.cls !== null,
+  );
+
+  if (assessed.length === 0) {
+    return null;
+  }
+
+  return assessed.some((record) => leavesGoodRange(record)) ? "fail" : "pass";
+}
+
 export function formatLcp(milliseconds: number | null): string {
   if (milliseconds === null) return "—";
   return `${(milliseconds / 1000).toFixed(2)} s`;

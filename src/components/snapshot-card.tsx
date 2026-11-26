@@ -19,7 +19,7 @@ import {
   tryParseCruxResponse,
   type CruxFormFactor,
 } from "@/lib/crux";
-import { formatCollectedAt, formatCollectionPeriod } from "@/lib/vitals";
+import { assessCwVStatus, formatCollectedAt, formatCollectionPeriod } from "@/lib/vitals";
 import type { SnapshotDetail, SnapshotRecordView } from "@/lib/snapshots";
 import { getSnapshotDetailAction } from "@/server/actions";
 
@@ -215,6 +215,8 @@ export function SnapshotCard({
                   emptyMessage="This snapshot has no home page data."
                 />
               }
+              originStatus={assessCwVStatus(originRecords)}
+              homeStatus={assessCwVStatus(homeRecords)}
             />
           ) : null}
         </CardContent>

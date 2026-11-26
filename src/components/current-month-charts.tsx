@@ -12,7 +12,7 @@ import { VitalsDistributionChart } from "@/components/vitals-distribution-chart"
 import { VitalsTrendChart } from "@/components/vitals-trend-chart";
 import { formatFormFactor, HISTORY_WEEKS, homeUrlFromOrigin } from "@/lib/crux";
 import { env } from "@/lib/env";
-import { formatCollectionPeriod } from "@/lib/vitals";
+import { assessCwVStatus, formatCollectionPeriod } from "@/lib/vitals";
 import {
   getCurrentMonthRecords,
   getWeeklyTrend,
@@ -26,6 +26,14 @@ function collectionPeriodFrom(result: CurrentMonthResult): string | null {
   }
 
   return result.records[0]?.metrics.collectionPeriod ?? null;
+}
+
+function cwvStatusFrom(result: CurrentMonthResult) {
+  if (result.status !== "ready") {
+    return null;
+  }
+
+  return assessCwVStatus(result.records.map((record) => record.metrics));
 }
 
 function ChartsGrid({
@@ -206,6 +214,8 @@ export async function CurrentMonthCharts({
             emptyMessage="CrUX has no page-level data for the home URL."
           />
         }
+        originStatus={cwvStatusFrom(originResult)}
+        homeStatus={cwvStatusFrom(homeResult)}
         action={<SnapshotAction siteId={siteId} />}
       />
 
@@ -240,13 +250,33 @@ export function CurrentMonthChartsFallback({ siteId }: { siteId: string }) {
                   <FormFactorLabel formFactor={formFactor} />
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex flex-col gap-4">
-                {["LCP", "INP", "CLS", "FCP", "TTFB"].map((metric) => (
+              <CardContent className="flex flex-col gap-5">
+                {["LCP", "INP", "CLS"].map((metric) => (
                   <div key={metric} className="flex flex-col gap-2">
-                    <div className="h-4 w-24 animate-pulse rounded bg-muted" />
-                    <div className="h-3 w-full animate-pulse rounded-full bg-muted" />
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="h-4 w-40 max-w-[55%] animate-pulse rounded bg-muted" />
+                      <div className="h-4 w-12 animate-pulse rounded bg-muted" />
+                    </div>
+                    <div className="flex items-center gap-2 rounded-full bg-foreground/5 px-2 py-1">
+                      <div className="h-2.5 min-w-0 flex-1 animate-pulse rounded-full bg-muted" />
+                      <div className="size-6 shrink-0 animate-pulse rounded-full bg-muted" />
+                    </div>
                   </div>
                 ))}
+                <div className="flex flex-col gap-5 border-t pt-5">
+                  {["FCP", "TTFB"].map((metric) => (
+                    <div key={metric} className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="h-4 w-36 max-w-[55%] animate-pulse rounded bg-muted" />
+                        <div className="h-4 w-12 animate-pulse rounded bg-muted" />
+                      </div>
+                      <div className="flex items-center gap-2 rounded-full bg-foreground/5 px-2 py-1">
+                        <div className="h-2.5 min-w-0 flex-1 animate-pulse rounded-full bg-muted" />
+                        <div className="size-6 shrink-0 animate-pulse rounded-full bg-muted" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </CardContent>
             </Card>
           ))}
