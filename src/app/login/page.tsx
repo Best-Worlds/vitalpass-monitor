@@ -1,8 +1,9 @@
 import { LoginForm } from "@/components/login-form";
+import { PageBody } from "@/components/page-body";
 
 export default function LoginPage() {
   return (
-    <div className="flex flex-col gap-6">
+    <PageBody className="gap-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
         <p className="text-sm text-muted-foreground">
@@ -10,6 +11,6 @@ export default function LoginPage() {
         </p>
       </div>
       <LoginForm />
-    </div>
+    </PageBody>
   );
 }

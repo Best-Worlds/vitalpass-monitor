@@ -2,9 +2,6 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-
 type BackLinkProps = {
   href: string;
   children: ReactNode;
@@ -14,12 +11,9 @@ export function BackLink({ href, children }: BackLinkProps) {
   return (
     <Link
       href={href}
-      className={cn(
-        buttonVariants({ variant: "outline", size: "sm" }),
-        "self-start w-fit",
-      )}
+      className="inline-flex items-center gap-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
     >
-      <ChevronLeft data-icon="inline-start" />
+      <ChevronLeft aria-hidden className="size-4" />
       {children}
     </Link>
   );

@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 
 import { auth } from "@/auth";
 import { BackLink } from "@/components/back-link";
+import { PageBody } from "@/components/page-body";
+import { SectionHeader } from "@/components/section-header";
 import { UserForm } from "@/components/user-form";
 import { getUser } from "@/server/users";
 
@@ -18,16 +20,17 @@ export default async function EditUserPage({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-start gap-3">
-        <BackLink href="/users">Back to Users</BackLink>
+    <>
+      <SectionHeader back={<BackLink href="/users">Back to Users</BackLink>}>
         <h1 className="text-2xl font-semibold tracking-tight">Edit user</h1>
-        <p className="text-sm text-muted-foreground">{user.email}</p>
-      </div>
-      <UserForm
-        user={user}
-        allowDelete={session?.user?.id !== user.id}
-      />
-    </div>
+      </SectionHeader>
+
+      <PageBody className="gap-6">
+        <UserForm
+          user={user}
+          allowDelete={session?.user?.id !== user.id}
+        />
+      </PageBody>
+    </>
   );
 }

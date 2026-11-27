@@ -22,7 +22,7 @@ const initialState: ActionState = null;
 type DeleteUserButtonProps = {
   userId: string;
   disabled?: boolean;
-  size?: "default" | "sm";
+  size?: "default" | "sm" | "icon-sm";
 };
 
 export function DeleteUserButton({
@@ -31,6 +31,8 @@ export function DeleteUserButton({
   size = "sm",
 }: DeleteUserButtonProps) {
   const [state, action, pending] = useActionState(deleteUser, initialState);
+  const iconOnly = size === "icon-sm";
+  const label = pending ? "Deleting…" : "Delete";
 
   if (disabled) {
     return (
@@ -40,9 +42,10 @@ export function DeleteUserButton({
         size={size}
         disabled
         className="cursor-not-allowed disabled:pointer-events-auto"
+        aria-label={iconOnly ? "Delete" : undefined}
       >
-        <Trash2Icon data-icon="inline-start" />
-        Delete
+        <Trash2Icon data-icon={iconOnly ? undefined : "inline-start"} />
+        {iconOnly ? null : "Delete"}
       </Button>
     );
   }
@@ -57,11 +60,12 @@ export function DeleteUserButton({
             type="button"
             disabled={pending}
             className="cursor-pointer"
+            aria-label={iconOnly ? label : undefined}
           />
         }
       >
-        <Trash2Icon data-icon="inline-start" />
-        {pending ? "Deleting…" : "Delete"}
+        <Trash2Icon data-icon={iconOnly ? undefined : "inline-start"} />
+        {iconOnly ? null : label}
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

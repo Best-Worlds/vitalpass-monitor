@@ -7,6 +7,8 @@ import {
   CurrentMonthCharts,
   CurrentMonthChartsFallback,
 } from "@/components/current-month-charts";
+import { PageBody } from "@/components/page-body";
+import { SectionHeader } from "@/components/section-header";
 import { SiteAlerts } from "@/components/site-alerts";
 import { SnapshotList } from "@/components/snapshot-list";
 import { SnapshotRefreshProvider } from "@/components/snapshot-refresh";
@@ -30,16 +32,16 @@ export default async function SitePage({
 
   return (
     <SnapshotRefreshProvider>
-      <div className="flex flex-col gap-6">
-        <div className="flex w-full flex-col gap-3">
-          <BackLink href="/">Back to Sites</BackLink>
-          <h1 className="text-2xl font-semibold tracking-tight">{site.name}</h1>
-          <div className="flex w-full items-center justify-between gap-4">
-            <p className="min-w-0 truncate text-sm text-muted-foreground">
-              {site.origin}
-            </p>
-            <DeleteSiteButton siteId={site.id} />
-          </div>
+      <SectionHeader back={<BackLink href="/">Back to Sites</BackLink>}>
+        <h1 className="text-2xl font-semibold tracking-tight">{site.name}</h1>
+      </SectionHeader>
+
+      <PageBody className="gap-6">
+        <div className="flex w-full items-center justify-between gap-4">
+          <p className="min-w-0 truncate text-sm text-muted-foreground">
+            {site.origin}
+          </p>
+          <DeleteSiteButton siteId={site.id} />
         </div>
 
         <Card className="gap-0">
@@ -60,7 +62,7 @@ export default async function SitePage({
         </section>
 
         <SnapshotList siteId={site.id} />
-      </div>
+      </PageBody>
     </SnapshotRefreshProvider>
   );
 }

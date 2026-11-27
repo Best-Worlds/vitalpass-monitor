@@ -21,7 +21,7 @@ const initialState: ActionState = null;
 
 type DeleteSiteButtonProps = {
   siteId: string;
-  size?: "default" | "sm";
+  size?: "default" | "sm" | "icon-sm";
 };
 
 export function DeleteSiteButton({
@@ -29,6 +29,8 @@ export function DeleteSiteButton({
   size = "sm",
 }: DeleteSiteButtonProps) {
   const [state, action, pending] = useActionState(deleteSite, initialState);
+  const iconOnly = size === "icon-sm";
+  const label = pending ? "Deleting…" : "Delete";
 
   return (
     <AlertDialog>
@@ -39,11 +41,12 @@ export function DeleteSiteButton({
             size={size}
             type="button"
             disabled={pending}
+            aria-label={iconOnly ? label : undefined}
           />
         }
       >
-        <Trash2Icon data-icon="inline-start" />
-        {pending ? "Deleting…" : "Delete"}
+        <Trash2Icon data-icon={iconOnly ? undefined : "inline-start"} />
+        {iconOnly ? null : label}
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
