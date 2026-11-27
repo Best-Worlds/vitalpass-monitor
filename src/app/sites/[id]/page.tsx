@@ -14,6 +14,7 @@ import { SiteAlerts } from "@/components/site-alerts";
 import { SnapshotAction } from "@/components/snapshot-action";
 import { SnapshotList } from "@/components/snapshot-list";
 import { SnapshotRefreshProvider } from "@/components/snapshot-refresh";
+import { StickyPageShell } from "@/components/sticky-page-title";
 import { WeeklyCheckToggle } from "@/components/weekly-check-toggle";
 import {
   Card,
@@ -39,50 +40,52 @@ export default async function SitePage({
 
   return (
     <SnapshotRefreshProvider>
-      <SectionHeader back={<BackLink href="/">Back to Sites</BackLink>}>
-        <h1 className="text-2xl font-semibold tracking-tight">{site.name}</h1>
-      </SectionHeader>
+      <StickyPageShell title={site.name}>
+        <SectionHeader back={<BackLink href="/">Back to Sites</BackLink>}>
+          <h1 className="text-2xl font-semibold tracking-tight">{site.name}</h1>
+        </SectionHeader>
 
-      <PageBody className="gap-6">
-        <div className="flex w-full items-center justify-between gap-4">
-          <p className="min-w-0 truncate text-sm text-muted-foreground">
-            {site.origin}
-          </p>
-          <DeleteSiteButton siteId={site.id} />
-        </div>
+        <PageBody className="gap-6">
+          <div className="flex w-full items-center justify-between gap-4">
+            <p className="min-w-0 truncate text-sm text-muted-foreground">
+              {site.origin}
+            </p>
+            <DeleteSiteButton siteId={site.id} />
+          </div>
 
-        <Card className="gap-0 pt-0">
-          <CardHeader variant="metal">
-            <CardTitle className="text-sm">
-              <span className="inline-flex items-center gap-2">
-                <ClockIcon
-                  aria-hidden
-                  className="size-4 text-muted-foreground"
+          <Card className="gap-0 pt-0">
+            <CardHeader variant="metal">
+              <CardTitle className="text-sm">
+                <span className="inline-flex items-center gap-2">
+                  <ClockIcon
+                    aria-hidden
+                    className="size-4 text-muted-foreground"
+                  />
+                  Monitor
+                </span>
+              </CardTitle>
+              <CardAction className="self-center">
+                <WeeklyCheckToggle
+                  siteId={site.id}
+                  enabled={site.weeklyCheckEnabled}
                 />
-                Monitor
-              </span>
-            </CardTitle>
-            <CardAction className="self-center">
-              <WeeklyCheckToggle
-                siteId={site.id}
-                enabled={site.weeklyCheckEnabled}
-              />
-            </CardAction>
-          </CardHeader>
-          <SiteAlerts siteId={site.id} />
-        </Card>
+              </CardAction>
+            </CardHeader>
+            <SiteAlerts siteId={site.id} />
+          </Card>
 
-        <section>
-          <Suspense fallback={<CurrentMonthChartsFallback />}>
-            <CurrentMonthCharts origin={site.origin} />
-          </Suspense>
-        </section>
+          <section>
+            <Suspense fallback={<CurrentMonthChartsFallback />}>
+              <CurrentMonthCharts origin={site.origin} />
+            </Suspense>
+          </section>
 
-        <SnapshotList
-          siteId={site.id}
-          action={<SnapshotAction siteId={site.id} />}
-        />
-      </PageBody>
+          <SnapshotList
+            siteId={site.id}
+            action={<SnapshotAction siteId={site.id} />}
+          />
+        </PageBody>
+      </StickyPageShell>
     </SnapshotRefreshProvider>
   );
 }

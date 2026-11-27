@@ -1,7 +1,5 @@
-import { ChartLineIcon } from "lucide-react";
-
-import { CruxScopeTabs } from "@/components/crux-scope-tabs";
 import { FormFactorLabel } from "@/components/form-factor-label";
+import { SiteCruxView } from "@/components/site-crux-view";
 import {
   Card,
   CardContent,
@@ -11,7 +9,7 @@ import {
 } from "@/components/ui/card";
 import { VitalsDistributionChart } from "@/components/vitals-distribution-chart";
 import { VitalsTrendChart } from "@/components/vitals-trend-chart";
-import { formatFormFactor, HISTORY_WEEKS, homeUrlFromOrigin } from "@/lib/crux";
+import { formatFormFactor, homeUrlFromOrigin } from "@/lib/crux";
 import { assessCwVStatus } from "@/lib/vitals";
 import {
   getCurrentMonthRecords,
@@ -111,23 +109,6 @@ function ChartsGrid({
   );
 }
 
-function cwvStatusFromTrend(result: WeeklyTrendResult) {
-  if (result.status !== "ready") {
-    return null;
-  }
-
-  return assessCwVStatus(
-    result.records.map((record) => {
-      const latest = record.points.at(-1);
-      return {
-        lcp: latest?.lcp ?? null,
-        inp: latest?.inp ?? null,
-        cls: latest?.cls ?? null,
-      };
-    }),
-  );
-}
-
 function TrendPanel({
   result,
   emptyMessage,
@@ -173,18 +154,12 @@ function TrendPanel({
   );
 }
 
-function TrendGrid({
-  originTrend,
-  homeTrend,
-}: {
-  originTrend: WeeklyTrendResult;
-  homeTrend: WeeklyTrendResult;
-}) {
+function shouldShowTrend(originTrend: WeeklyTrendResult, homeTrend: WeeklyTrendResult) {
   if (
     originTrend.status === "missing-key" &&
     homeTrend.status === "missing-key"
   ) {
-    return null;
+    return false;
   }
 
   const originEmpty =
@@ -196,40 +171,7 @@ function TrendGrid({
     homeTrend.records.length === 0 &&
     homeTrend.errors.length === 0;
 
-  if (originEmpty && homeEmpty) {
-    return null;
-  }
-
-  return (
-    <Card className="gap-3 pt-0">
-      <CardHeader variant="metal">
-        <CardTitle className="text-sm">
-          <span className="inline-flex items-center gap-2">
-            <ChartLineIcon aria-hidden className="size-4 text-muted-foreground" />
-            Last {HISTORY_WEEKS} weeks
-          </span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <CruxScopeTabs
-          origin={
-            <TrendPanel
-              result={originTrend}
-              emptyMessage="CrUX has no weekly trend for this origin."
-            />
-          }
-          home={
-            <TrendPanel
-              result={homeTrend}
-              emptyMessage="CrUX has no weekly trend for the home URL."
-            />
-          }
-          originStatus={cwvStatusFromTrend(originTrend)}
-          homeStatus={cwvStatusFromTrend(homeTrend)}
-        />
-      </CardContent>
-    </Card>
-  );
+  return !(originEmpty && homeEmpty);
 }
 
 export async function CurrentMonthCharts({ origin }: { origin: string }) {
@@ -242,26 +184,35 @@ export async function CurrentMonthCharts({ origin }: { origin: string }) {
   ]);
 
   return (
-    <div className="flex flex-col gap-4">
-      <CruxScopeTabs
-        origin={
-          <ChartsGrid
-            result={originResult}
-            emptyMessage="CrUX has no data for this origin."
-          />
-        }
-        home={
-          <ChartsGrid
-            result={homeResult}
-            emptyMessage="CrUX has no page-level data for the home URL."
-          />
-        }
-        originStatus={cwvStatusFrom(originResult)}
-        homeStatus={cwvStatusFrom(homeResult)}
-      />
-
-      <TrendGrid originTrend={originTrend} homeTrend={homeTrend} />
-    </div>
+    <SiteCruxView
+      originStatus={cwvStatusFrom(originResult)}
+      homeStatus={cwvStatusFrom(homeResult)}
+      showTrend={shouldShowTrend(originTrend, homeTrend)}
+      originCharts={
+        <ChartsGrid
+          result={originResult}
+          emptyMessage="CrUX has no data for this origin."
+        />
+      }
+      homeCharts={
+        <ChartsGrid
+          result={homeResult}
+          emptyMessage="CrUX has no page-level data for the home URL."
+        />
+      }
+      originTrend={
+        <TrendPanel
+          result={originTrend}
+          emptyMessage="CrUX has no weekly trend for this origin."
+        />
+      }
+      homeTrend={
+        <TrendPanel
+          result={homeTrend}
+          emptyMessage="CrUX has no weekly trend for the home URL."
+        />
+      }
+    />
   );
 }
 

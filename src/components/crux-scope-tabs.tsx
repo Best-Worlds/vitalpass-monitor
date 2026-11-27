@@ -6,9 +6,9 @@ import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { CwvStatus } from "@/lib/vitals";
 
-type Scope = "origin" | "home";
+export type CruxScope = "origin" | "home";
 
-const TABS: { id: Scope; label: string }[] = [
+const TABS: { id: CruxScope; label: string }[] = [
   { id: "origin", label: "Origin" },
   { id: "home", label: "Home" },
 ];
@@ -33,6 +33,64 @@ function CwvStatusIcon({ status }: { status: CwvStatus }) {
   );
 }
 
+export function CruxScopeTabList({
+  scope,
+  onScopeChange,
+  originStatus = null,
+  homeStatus = null,
+  size = "default",
+  className,
+}: {
+  scope: CruxScope;
+  onScopeChange: (scope: CruxScope) => void;
+  originStatus?: CwvStatus | null;
+  homeStatus?: CwvStatus | null;
+  size?: "default" | "sm";
+  className?: string;
+}) {
+  const statusByScope = { origin: originStatus, home: homeStatus };
+  const compact = size === "sm";
+
+  return (
+    <div
+      role="tablist"
+      aria-label="CrUX scope"
+      className={cn(
+        "flex w-fit gap-1 rounded-lg border bg-background",
+        compact ? "p-0.5" : "p-1",
+        className,
+      )}
+    >
+      {TABS.map((tab) => {
+        const selected = scope === tab.id;
+        const status = statusByScope[tab.id];
+
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onScopeChange(tab.id)}
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-1.5 rounded-md font-medium transition-colors",
+              compact
+                ? "px-2.5 py-1 text-xs"
+                : "px-3 py-1.5 text-sm",
+              selected
+                ? "bg-muted text-foreground"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {tab.label}
+            {status ? <CwvStatusIcon status={status} /> : null}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function CruxScopeTabs({
   origin,
   home,
@@ -46,42 +104,18 @@ export function CruxScopeTabs({
   originStatus?: CwvStatus | null;
   homeStatus?: CwvStatus | null;
 }) {
-  const [scope, setScope] = useState<Scope>("origin");
+  const [scope, setScope] = useState<CruxScope>("origin");
   const panel = scope === "origin" ? origin : home;
-  const statusByScope = { origin: originStatus, home: homeStatus };
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div
-          role="tablist"
-          aria-label="CrUX scope"
-          className="flex w-fit gap-1 rounded-lg border p-1"
-        >
-          {TABS.map((tab) => {
-            const selected = scope === tab.id;
-            const status = statusByScope[tab.id];
-
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setScope(tab.id)}
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                  selected
-                    ? "bg-muted text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {tab.label}
-                {status ? <CwvStatusIcon status={status} /> : null}
-              </button>
-            );
-          })}
-        </div>
+        <CruxScopeTabList
+          scope={scope}
+          onScopeChange={setScope}
+          originStatus={originStatus}
+          homeStatus={homeStatus}
+        />
         {action}
       </div>
       <div role="tabpanel">{panel}</div>
