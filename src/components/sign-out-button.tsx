@@ -14,11 +14,18 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export function SignOutButton() {
+export function SignOutButton({ className }: { className?: string }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger
-        render={<Button variant="outline" size="sm" type="button" />}
+        render={
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className={className}
+          />
+        }
       >
         Sign out
       </AlertDialogTrigger>

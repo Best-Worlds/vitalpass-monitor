@@ -1,3 +1,5 @@
+import { ChartLineIcon } from "lucide-react";
+
 import { CollectForm } from "@/components/collect-form";
 import { CruxScopeTabs } from "@/components/crux-scope-tabs";
 import { FormFactorLabel } from "@/components/form-factor-label";
@@ -73,9 +75,9 @@ function ChartsGrid({
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {result.records.map((record) => (
-        <Card key={record.formFactor}>
-          <CardHeader>
-            <CardTitle>
+        <Card key={record.formFactor} className="gap-3 pt-0">
+          <CardHeader variant="metal">
+            <CardTitle className="text-sm">
               <FormFactorLabel formFactor={record.formFactor} />
             </CardTitle>
           </CardHeader>
@@ -106,9 +108,9 @@ function ChartsGrid({
         </Card>
       ))}
       {result.errors.map((error) => (
-        <Card key={error.formFactor}>
-          <CardHeader>
-            <CardTitle>
+        <Card key={error.formFactor} className="gap-3 pt-0">
+          <CardHeader variant="metal">
+            <CardTitle className="text-sm">
               <FormFactorLabel formFactor={error.formFactor} />
             </CardTitle>
             <CardDescription>{error.message}</CardDescription>
@@ -119,13 +121,40 @@ function ChartsGrid({
   );
 }
 
-function TrendGrid({ result }: { result: WeeklyTrendResult }) {
+function cwvStatusFromTrend(result: WeeklyTrendResult) {
   if (result.status !== "ready") {
     return null;
   }
 
+  return assessCwVStatus(
+    result.records.map((record) => {
+      const latest = record.points.at(-1);
+      return {
+        lcp: latest?.lcp ?? null,
+        inp: latest?.inp ?? null,
+        cls: latest?.cls ?? null,
+      };
+    }),
+  );
+}
+
+function TrendPanel({
+  result,
+  emptyMessage,
+}: {
+  result: WeeklyTrendResult;
+  emptyMessage: string;
+}) {
+  if (result.status === "missing-key") {
+    return (
+      <p className="text-sm text-muted-foreground">
+        Set CRUX_API_KEY in .env and restart the server to load weekly trends.
+      </p>
+    );
+  }
+
   if (result.records.length === 0 && result.errors.length === 0) {
-    return null;
+    return <p className="text-sm text-muted-foreground">{emptyMessage}</p>;
   }
 
   const phone = result.records.find((record) => record.formFactor === "PHONE");
@@ -134,26 +163,80 @@ function TrendGrid({ result }: { result: WeeklyTrendResult }) {
     (phone?.points.length ?? 0) > 0 || (desktop?.points.length ?? 0) > 0;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Last {HISTORY_WEEKS} weeks</CardTitle>
+    <div className="flex flex-col gap-4">
+      {hasPoints ? (
+        <VitalsTrendChart
+          phone={phone?.points ?? []}
+          desktop={desktop?.points ?? []}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          CrUX has no weekly points for this period.
+        </p>
+      )}
+      {result.errors.map((error) => (
+        <p key={error.formFactor} className="text-sm text-muted-foreground">
+          {formatFormFactor(error.formFactor)}: {error.message}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function TrendGrid({
+  originTrend,
+  homeTrend,
+}: {
+  originTrend: WeeklyTrendResult;
+  homeTrend: WeeklyTrendResult;
+}) {
+  if (
+    originTrend.status === "missing-key" &&
+    homeTrend.status === "missing-key"
+  ) {
+    return null;
+  }
+
+  const originEmpty =
+    originTrend.status === "ready" &&
+    originTrend.records.length === 0 &&
+    originTrend.errors.length === 0;
+  const homeEmpty =
+    homeTrend.status === "ready" &&
+    homeTrend.records.length === 0 &&
+    homeTrend.errors.length === 0;
+
+  if (originEmpty && homeEmpty) {
+    return null;
+  }
+
+  return (
+    <Card className="gap-3 pt-0">
+      <CardHeader variant="metal">
+        <CardTitle className="text-sm">
+          <span className="inline-flex items-center gap-2">
+            <ChartLineIcon aria-hidden className="size-4 text-muted-foreground" />
+            Last {HISTORY_WEEKS} weeks
+          </span>
+        </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {hasPoints ? (
-          <VitalsTrendChart
-            phone={phone?.points ?? []}
-            desktop={desktop?.points ?? []}
-          />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            CrUX has no weekly points for this period.
-          </p>
-        )}
-        {result.errors.map((error) => (
-          <p key={error.formFactor} className="text-sm text-muted-foreground">
-            {formatFormFactor(error.formFactor)}: {error.message}
-          </p>
-        ))}
+      <CardContent>
+        <CruxScopeTabs
+          origin={
+            <TrendPanel
+              result={originTrend}
+              emptyMessage="CrUX has no weekly trend for this origin."
+            />
+          }
+          home={
+            <TrendPanel
+              result={homeTrend}
+              emptyMessage="CrUX has no weekly trend for the home URL."
+            />
+          }
+          originStatus={cwvStatusFromTrend(originTrend)}
+          homeStatus={cwvStatusFromTrend(homeTrend)}
+        />
       </CardContent>
     </Card>
   );
@@ -179,10 +262,11 @@ export async function CurrentMonthCharts({
   siteId: string;
 }) {
   const homeUrl = homeUrlFromOrigin(origin);
-  const [originResult, homeResult, trend] = await Promise.all([
+  const [originResult, homeResult, originTrend, homeTrend] = await Promise.all([
     getCurrentMonthRecords({ kind: "origin", origin }),
     getCurrentMonthRecords({ kind: "url", url: homeUrl }),
     getWeeklyTrend({ kind: "origin", origin }),
+    getWeeklyTrend({ kind: "url", url: homeUrl }),
   ]);
 
   const period =
@@ -219,7 +303,7 @@ export async function CurrentMonthCharts({
         action={<SnapshotAction siteId={siteId} />}
       />
 
-      <TrendGrid result={trend} />
+      <TrendGrid originTrend={originTrend} homeTrend={homeTrend} />
     </div>
   );
 }
@@ -244,9 +328,9 @@ export function CurrentMonthChartsFallback({ siteId }: { siteId: string }) {
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {(["PHONE", "DESKTOP"] as const).map((formFactor) => (
-            <Card key={formFactor}>
-              <CardHeader>
-                <CardTitle>
+            <Card key={formFactor} className="gap-3 pt-0">
+              <CardHeader variant="metal">
+                <CardTitle className="text-sm">
                   <FormFactorLabel formFactor={formFactor} />
                 </CardTitle>
               </CardHeader>

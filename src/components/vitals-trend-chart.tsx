@@ -23,14 +23,45 @@ type Thresholds = { good: number; needsImprovement: number };
 const METRICS: {
   key: MetricKey;
   label: string;
+  name: string;
   format: (value: number | null) => string;
   thresholds: Thresholds;
 }[] = [
-  { key: "lcp", label: "LCP", format: formatLcp, thresholds: lcpThresholds },
-  { key: "inp", label: "INP", format: formatInp, thresholds: inpThresholds },
-  { key: "cls", label: "CLS", format: formatCls, thresholds: clsThresholds },
-  { key: "fcp", label: "FCP", format: formatFcp, thresholds: fcpThresholds },
-  { key: "ttfb", label: "TTFB", format: formatTtfb, thresholds: ttfbThresholds },
+  {
+    key: "lcp",
+    label: "LCP",
+    name: "Largest Contentful Paint",
+    format: formatLcp,
+    thresholds: lcpThresholds,
+  },
+  {
+    key: "inp",
+    label: "INP",
+    name: "Interaction to Next Paint",
+    format: formatInp,
+    thresholds: inpThresholds,
+  },
+  {
+    key: "cls",
+    label: "CLS",
+    name: "Cumulative Layout Shift",
+    format: formatCls,
+    thresholds: clsThresholds,
+  },
+  {
+    key: "fcp",
+    label: "FCP",
+    name: "First Contentful Paint",
+    format: formatFcp,
+    thresholds: fcpThresholds,
+  },
+  {
+    key: "ttfb",
+    label: "TTFB",
+    name: "Time to First Byte",
+    format: formatTtfb,
+    thresholds: ttfbThresholds,
+  },
 ];
 
 const ZONES = [
@@ -46,7 +77,8 @@ const SERIES = [
 
 const WIDTH = 640;
 const HEIGHT = 160;
-const PAD = { top: 16, right: 12, bottom: 28, left: 52 };
+const PAD = { top: 8, right: 12, bottom: 28, left: 12 };
+const TITLE_PAD_X = `${(PAD.left / WIDTH) * 100}%`;
 
 function formatAxisDate(isoDate: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
@@ -160,6 +192,7 @@ function lineSegments(
 
 function MetricLine({
   label,
+  name,
   dates,
   phone,
   desktop,
@@ -167,6 +200,7 @@ function MetricLine({
   thresholds,
 }: {
   label: string;
+  name: string;
   dates: string[];
   phone: Array<number | null>;
   desktop: Array<number | null>;
@@ -186,8 +220,21 @@ function MetricLine({
   if (finite.length === 0) {
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-sm font-medium">{label}</span>
-        <p className="text-xs text-muted-foreground">No weekly values.</p>
+        <span
+          className="flex min-w-0 items-baseline gap-1.5 text-sm font-medium"
+          style={{ paddingInline: TITLE_PAD_X }}
+        >
+          <span className="shrink-0">{label}</span>
+          <span className="truncate font-normal text-muted-foreground" title={name}>
+            {name}
+          </span>
+        </span>
+        <p
+          className="text-xs text-muted-foreground"
+          style={{ paddingInline: TITLE_PAD_X }}
+        >
+          No weekly values.
+        </p>
       </div>
     );
   }
@@ -244,7 +291,15 @@ function MetricLine({
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-sm font-medium">{label}</span>
+      <span
+        className="flex min-w-0 items-baseline gap-1.5 text-sm font-medium"
+        style={{ paddingInline: TITLE_PAD_X }}
+      >
+        <span className="shrink-0">{label}</span>
+        <span className="truncate font-normal text-muted-foreground" title={name}>
+          {name}
+        </span>
+      </span>
       <div
         className="relative cursor-crosshair"
         onMouseMove={updateHover}
@@ -252,9 +307,9 @@ function MetricLine({
       >
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="h-40 w-full"
+        className="aspect-[640/160] h-auto w-full"
         role="img"
-        aria-label={`${label} for mobile and desktop`}
+        aria-label={`${label} ${name} for mobile and desktop`}
       >
         {zones.map((zone) => {
           const y = yAt(zone.to);
@@ -279,22 +334,6 @@ function MetricLine({
           y2={PAD.top + plotHeight}
           className="stroke-border"
         />
-        <text
-          x={PAD.left - 8}
-          y={PAD.top + 4}
-          textAnchor="end"
-          className="fill-muted-foreground text-[11px]"
-        >
-          {format(scale.max)}
-        </text>
-        <text
-          x={PAD.left - 8}
-          y={PAD.top + plotHeight}
-          textAnchor="end"
-          className="fill-muted-foreground text-[11px]"
-        >
-          {format(scale.min)}
-        </text>
         {SERIES.map((item) =>
           lineSegments(series[item.key], xAt, yAt).map((points) => (
             <polyline
@@ -308,43 +347,42 @@ function MetricLine({
             />
           )),
         )}
-        {dates.map((date, index) => (
-          <g key={date}>
-            {ticks.has(index) ? (
-              <text
-                x={xAt(index)}
-                y={HEIGHT - 6}
-                textAnchor={
-                  index === 0 ? "start" : index === dates.length - 1 ? "end" : "middle"
-                }
-                className="fill-muted-foreground text-[11px]"
-              >
-                {formatAxisDate(date)}
-              </text>
-            ) : null}
-            {active === index
-              ? SERIES.map((item) => {
-                  const value = series[item.key][index];
+        {SERIES.map((item) =>
+          series[item.key].map((value, index) => {
+            if (value === null) {
+              return null;
+            }
 
-                  if (value === null || value === undefined) {
-                    return null;
-                  }
+            const isActive = active === index;
 
-                  return (
-                    <circle
-                      key={item.key}
-                      cx={xAt(index)}
-                      cy={yAt(value)}
-                      r="4"
-                      fill={item.color}
-                      className="stroke-background"
-                      strokeWidth="2"
-                    />
-                  );
-                })
-              : null}
-          </g>
-        ))}
+            return (
+              <circle
+                key={`${item.key}-${dates[index]}`}
+                cx={xAt(index)}
+                cy={yAt(value)}
+                r={isActive ? 4 : 3}
+                fill={item.color}
+                className="stroke-background"
+                strokeWidth={isActive ? 2 : 1.5}
+              />
+            );
+          }),
+        )}
+        {dates.map((date, index) =>
+          ticks.has(index) ? (
+            <text
+              key={date}
+              x={xAt(index)}
+              y={HEIGHT - 6}
+              textAnchor={
+                index === 0 ? "start" : index === dates.length - 1 ? "end" : "middle"
+              }
+              className="fill-muted-foreground text-[11px]"
+            >
+              {formatAxisDate(date)}
+            </text>
+          ) : null,
+        )}
       </svg>
       {hover && activeDate ? (
         <div
@@ -395,10 +433,30 @@ export function VitalsTrendChart({
   const dates = [...new Set([...phone, ...desktop].map((point) => point.lastDate))].sort();
   const phoneByDate = new Map(phone.map((point) => [point.lastDate, point]));
   const desktopByDate = new Map(desktop.map((point) => [point.lastDate, point]));
+  const coreMetrics = METRICS.filter((metric) => metric.key !== "fcp" && metric.key !== "ttfb");
+  const otherMetrics = METRICS.filter((metric) => metric.key === "fcp" || metric.key === "ttfb");
+
+  function renderMetric(metric: (typeof METRICS)[number]) {
+    return (
+      <MetricLine
+        key={metric.key}
+        label={metric.label}
+        name={metric.name}
+        dates={dates}
+        phone={dates.map((date) => phoneByDate.get(date)?.[metric.key] ?? null)}
+        desktop={dates.map((date) => desktopByDate.get(date)?.[metric.key] ?? null)}
+        format={metric.format}
+        thresholds={metric.thresholds}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex gap-4 text-xs text-muted-foreground">
+      <div
+        className="flex gap-4 text-xs text-muted-foreground"
+        style={{ paddingInline: TITLE_PAD_X }}
+      >
         {SERIES.map((item) => (
           <span key={item.key} className="inline-flex items-center gap-1.5">
             <span
@@ -410,17 +468,12 @@ export function VitalsTrendChart({
           </span>
         ))}
       </div>
-      {METRICS.map((metric) => (
-        <MetricLine
-          key={metric.key}
-          label={metric.label}
-          dates={dates}
-          phone={dates.map((date) => phoneByDate.get(date)?.[metric.key] ?? null)}
-          desktop={dates.map((date) => desktopByDate.get(date)?.[metric.key] ?? null)}
-          format={metric.format}
-          thresholds={metric.thresholds}
-        />
-      ))}
+      <div className="flex flex-col gap-7">
+        {coreMetrics.map(renderMetric)}
+        <div className="flex flex-col gap-7 border-t pt-7">
+          {otherMetrics.map(renderMetric)}
+        </div>
+      </div>
     </div>
   );
 }

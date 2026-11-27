@@ -19,12 +19,18 @@ function Card({
   )
 }
 
-function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+function CardHeader({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"div"> & { variant?: "default" | "metal" }) {
   return (
     <div
       data-slot="card-header"
       className={cn(
         "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
+        variant === "metal" &&
+          "gap-0.5 bg-gradient-to-b from-muted from-35% to-muted/55 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]",
         className
       )}
       {...props}

@@ -11,7 +11,7 @@ export function FormFactorLabel({
 
   return (
     <span className="inline-flex items-center gap-2">
-      <Icon aria-hidden className="size-5 text-muted-foreground" />
+      <Icon aria-hidden className="size-4 text-muted-foreground" />
       {formatFormFactor(formFactor)}
     </span>
   );

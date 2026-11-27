@@ -64,9 +64,9 @@ function RecordCard({
 }) {
   if (!record) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>
+      <Card className="gap-3 pt-0">
+        <CardHeader variant="metal">
+          <CardTitle className="text-sm">
             <FormFactorLabel formFactor={formFactor} />
           </CardTitle>
           <CardDescription>Not included in this snapshot.</CardDescription>
@@ -79,9 +79,9 @@ function RecordCard({
   const period = metrics?.collectionPeriod ?? record.collectionPeriod;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
+    <Card className="gap-3 pt-0">
+      <CardHeader variant="metal">
+        <CardTitle className="text-sm">
           <FormFactorLabel formFactor={formFactor} />
         </CardTitle>
         {period ? (

@@ -33,9 +33,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <header className="border-b">
+        <header className="bg-slate-950 text-slate-50">
           <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
-            <Link href="/" className="text-sm font-semibold tracking-tight">
+            <Link
+              href="/"
+              className="text-sm font-semibold tracking-tight text-slate-50"
+            >
               VitalPass
             </Link>
             {user?.email ? <UserMenu email={user.email} /> : null}
