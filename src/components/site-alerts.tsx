@@ -10,7 +10,7 @@ export async function SiteAlerts({ siteId }: { siteId: string }) {
 
   if (!latest) {
     return (
-      <p className="border-t px-(--card-spacing) py-3 text-sm text-muted-foreground">
+      <p className="px-(--card-spacing) py-3 text-sm text-muted-foreground">
         No records yet.
       </p>
     );
@@ -23,7 +23,7 @@ export async function SiteAlerts({ siteId }: { siteId: string }) {
   });
 
   return (
-    <details className="group border-t">
+    <details className="group">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-(--card-spacing) py-3 text-sm [&::-webkit-details-marker]:hidden">
         <span className={outside ? "text-red-600" : "text-green-600"}>
           {outside

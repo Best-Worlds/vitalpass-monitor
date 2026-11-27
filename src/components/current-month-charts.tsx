@@ -1,6 +1,5 @@
 import { ChartLineIcon } from "lucide-react";
 
-import { CollectForm } from "@/components/collect-form";
 import { CruxScopeTabs } from "@/components/crux-scope-tabs";
 import { FormFactorLabel } from "@/components/form-factor-label";
 import {
@@ -13,22 +12,13 @@ import {
 import { VitalsDistributionChart } from "@/components/vitals-distribution-chart";
 import { VitalsTrendChart } from "@/components/vitals-trend-chart";
 import { formatFormFactor, HISTORY_WEEKS, homeUrlFromOrigin } from "@/lib/crux";
-import { env } from "@/lib/env";
-import { assessCwVStatus, formatCollectionPeriod } from "@/lib/vitals";
+import { assessCwVStatus } from "@/lib/vitals";
 import {
   getCurrentMonthRecords,
   getWeeklyTrend,
   type CurrentMonthResult,
   type WeeklyTrendResult,
 } from "@/server/crux";
-
-function collectionPeriodFrom(result: CurrentMonthResult): string | null {
-  if (result.status !== "ready") {
-    return null;
-  }
-
-  return result.records[0]?.metrics.collectionPeriod ?? null;
-}
 
 function cwvStatusFrom(result: CurrentMonthResult) {
   if (result.status !== "ready") {
@@ -242,25 +232,7 @@ function TrendGrid({
   );
 }
 
-function SnapshotAction({ siteId }: { siteId: string }) {
-  if (!env.CRUX_API_KEY) {
-    return (
-      <p className="max-w-xs text-sm text-muted-foreground">
-        Set CRUX_API_KEY in .env and restart the server to save snapshots.
-      </p>
-    );
-  }
-
-  return <CollectForm siteId={siteId} />;
-}
-
-export async function CurrentMonthCharts({
-  origin,
-  siteId,
-}: {
-  origin: string;
-  siteId: string;
-}) {
+export async function CurrentMonthCharts({ origin }: { origin: string }) {
   const homeUrl = homeUrlFromOrigin(origin);
   const [originResult, homeResult, originTrend, homeTrend] = await Promise.all([
     getCurrentMonthRecords({ kind: "origin", origin }),
@@ -269,22 +241,8 @@ export async function CurrentMonthCharts({
     getWeeklyTrend({ kind: "url", url: homeUrl }),
   ]);
 
-  const period =
-    collectionPeriodFrom(originResult) ?? collectionPeriodFrom(homeResult);
-
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-lg font-medium">
-          <span>This month</span>
-          {period ? (
-            <span className="text-sm font-normal text-muted-foreground">
-              {formatCollectionPeriod(period)}
-            </span>
-          ) : null}
-        </h2>
-      </div>
-
       <CruxScopeTabs
         origin={
           <ChartsGrid
@@ -300,7 +258,6 @@ export async function CurrentMonthCharts({
         }
         originStatus={cwvStatusFrom(originResult)}
         homeStatus={cwvStatusFrom(homeResult)}
-        action={<SnapshotAction siteId={siteId} />}
       />
 
       <TrendGrid originTrend={originTrend} homeTrend={homeTrend} />
@@ -308,37 +265,39 @@ export async function CurrentMonthCharts({
   );
 }
 
-export function CurrentMonthChartsFallback({ siteId }: { siteId: string }) {
+export function CurrentMonthChartsFallback() {
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-lg font-medium">
-          <span>This month</span>
-          <span className="h-4 w-40 animate-pulse rounded bg-muted" />
-        </h2>
+      <div className="flex w-fit gap-1 rounded-lg border p-1">
+        <div className="h-8 w-16 rounded-md bg-muted" />
+        <div className="h-8 w-14 rounded-md" />
       </div>
-
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex w-fit gap-1 rounded-lg border p-1">
-            <div className="h-8 w-16 rounded-md bg-muted" />
-            <div className="h-8 w-14 rounded-md" />
-          </div>
-          <SnapshotAction siteId={siteId} />
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {(["PHONE", "DESKTOP"] as const).map((formFactor) => (
-            <Card key={formFactor} className="gap-3 pt-0">
-              <CardHeader variant="metal">
-                <CardTitle className="text-sm">
-                  <FormFactorLabel formFactor={formFactor} />
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-5">
-                {["LCP", "INP", "CLS"].map((metric) => (
+      <div className="grid gap-4 md:grid-cols-2">
+        {(["PHONE", "DESKTOP"] as const).map((formFactor) => (
+          <Card key={formFactor} className="gap-3 pt-0">
+            <CardHeader variant="metal">
+              <CardTitle className="text-sm">
+                <FormFactorLabel formFactor={formFactor} />
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-5">
+              {["LCP", "INP", "CLS"].map((metric) => (
+                <div key={metric} className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="h-4 w-40 max-w-[55%] animate-pulse rounded bg-muted" />
+                    <div className="h-4 w-12 animate-pulse rounded bg-muted" />
+                  </div>
+                  <div className="flex items-center gap-2 rounded-full bg-foreground/5 px-2 py-1">
+                    <div className="h-2.5 min-w-0 flex-1 animate-pulse rounded-full bg-muted" />
+                    <div className="size-6 shrink-0 animate-pulse rounded-full bg-muted" />
+                  </div>
+                </div>
+              ))}
+              <div className="flex flex-col gap-5 border-t pt-5">
+                {["FCP", "TTFB"].map((metric) => (
                   <div key={metric} className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="h-4 w-40 max-w-[55%] animate-pulse rounded bg-muted" />
+                      <div className="h-4 w-36 max-w-[55%] animate-pulse rounded bg-muted" />
                       <div className="h-4 w-12 animate-pulse rounded bg-muted" />
                     </div>
                     <div className="flex items-center gap-2 rounded-full bg-foreground/5 px-2 py-1">
@@ -347,24 +306,10 @@ export function CurrentMonthChartsFallback({ siteId }: { siteId: string }) {
                     </div>
                   </div>
                 ))}
-                <div className="flex flex-col gap-5 border-t pt-5">
-                  {["FCP", "TTFB"].map((metric) => (
-                    <div key={metric} className="flex flex-col gap-2">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="h-4 w-36 max-w-[55%] animate-pulse rounded bg-muted" />
-                        <div className="h-4 w-12 animate-pulse rounded bg-muted" />
-                      </div>
-                      <div className="flex items-center gap-2 rounded-full bg-foreground/5 px-2 py-1">
-                        <div className="h-2.5 min-w-0 flex-1 animate-pulse rounded-full bg-muted" />
-                        <div className="size-6 shrink-0 animate-pulse rounded-full bg-muted" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
     </div>
   );

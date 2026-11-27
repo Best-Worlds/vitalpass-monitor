@@ -53,7 +53,7 @@ export function WeeklyCheckToggle({
         checked={checked}
         disabled={pending}
         className="data-checked:bg-green-600"
-        aria-label="Weekly check"
+        aria-label="Monitor"
         onCheckedChange={(next) => {
           setChecked(next);
           if (enabledRef.current) {
@@ -67,7 +67,7 @@ export function WeeklyCheckToggle({
           <Loader2Icon className="size-4 animate-spin text-muted-foreground" />
         ) : null}
       </span>
-      {pending ? <span className="sr-only">Saving weekly check</span> : null}
+      {pending ? <span className="sr-only">Saving monitor</span> : null}
     </form>
   );
 }
