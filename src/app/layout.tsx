@@ -22,6 +22,21 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "VitalPass",
   description: "Monitor Core Web Vitals with the Chrome UX Report.",
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    noarchive: true,
+    nosnippet: true,
+    noimageindex: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noarchive: true,
+      nosnippet: true,
+      noimageindex: true,
+    },
+  },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
