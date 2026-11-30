@@ -63,5 +63,35 @@ Create an API key for the Chrome UX Report API and set `CRUX_API_KEY` in `.env`.
 
 - `/login` for authentication.
 - `/` lists monitored origins and the latest snapshot.
-- `/sites/new` adds a site (origin + `PHONE` or `DESKTOP`).
+- `/sites/new` adds a site.
 - `/sites/[id]` shows snapshot history and fetches a new CrUX record.
+
+The public host sends `noindex` (meta robots, `/robots.txt`, and `X-Robots-Tag`).
+
+## Deploy
+
+Development host: [https://vitalmonitor.bestworlds.com](https://vitalmonitor.bestworlds.com) on the shared DigitalOcean droplet. Pushing **`master` does not deploy**.
+
+| Branch | Role |
+| --- | --- |
+| `master` | Primary working branch. |
+| `development` | Deploy branch only. GitHub Actions ships this tree to the droplet. |
+
+To update the server, merge `master` into `development`. Do not treat `development` as the place to develop.
+
+| | |
+| --- | --- |
+| Workflow | [`.github/workflows/deploy-development.yml`](.github/workflows/deploy-development.yml) |
+| Trigger | Push or merge to `development`, or **Run workflow** |
+| Remote script | [`scripts/deploy-remote.sh`](scripts/deploy-remote.sh) |
+| App files | `/opt/vitalpass` |
+| Process | systemd `vitalpass`, loopback `:3023` |
+
+The Action rsyncs the tree and does **not** send `.env`, `node_modules`, `.next`, or the generated Prisma client. On the droplet it runs `docker compose up -d`, `npm ci`, `prisma migrate deploy`, `npm run build`, then restarts `vitalpass`. It does not seed.
+
+GitHub Actions secrets:
+
+| Secret | Meaning |
+| --- | --- |
+| `DEPLOY_HOST` | Droplet public IPv4 |
+| `DEPLOY_SSH_KEY` | Private key authorized for `root` on the droplet |
