@@ -70,19 +70,19 @@ The public host sends `noindex` (meta robots, `/robots.txt`, and `X-Robots-Tag`)
 
 ## Deploy
 
-Development host: [https://vitalmonitor.bestworlds.com](https://vitalmonitor.bestworlds.com) on the shared DigitalOcean droplet. Pushing **`master` does not deploy**.
+Host: [https://vitalmonitor.bestworlds.com](https://vitalmonitor.bestworlds.com) on the shared DigitalOcean droplet. Pushing **`master` does not deploy**.
 
 | Branch | Role |
 | --- | --- |
 | `master` | Primary working branch. |
-| `development` | Deploy branch only. GitHub Actions ships this tree to the droplet. |
+| `live` | Deploy branch. GitHub Actions ships this tree to the droplet. |
 
-To update the server, merge `master` into `development`. Do not treat `development` as the place to develop.
+To update the server, merge `master` into `live`.
 
 | | |
 | --- | --- |
-| Workflow | [`.github/workflows/deploy-development.yml`](.github/workflows/deploy-development.yml) |
-| Trigger | Push or merge to `development`, or **Run workflow** |
+| Workflow | [`.github/workflows/deploy-live.yml`](.github/workflows/deploy-live.yml) |
+| Trigger | Push or merge to `live`, or **Run workflow** |
 | Remote script | [`scripts/deploy-remote.sh`](scripts/deploy-remote.sh) |
 | App files | `/opt/vitalpass` |
 | Process | systemd `vitalpass`, loopback `:3023` |

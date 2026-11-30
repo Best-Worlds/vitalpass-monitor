@@ -1,12 +1,12 @@
-name: Deploy development
+name: Deploy live
 
 on:
   push:
-    branches: [development]
+    branches: [live]
   workflow_dispatch:
 
 concurrency:
-  group: deploy-development
+  group: deploy-live
   cancel-in-progress: false
 
 permissions:
