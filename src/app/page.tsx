@@ -21,21 +21,23 @@ export default async function HomePage() {
 
   return (
     <>
-      <SectionHeader>
-        <h1 className="text-2xl font-semibold tracking-tight">Sites</h1>
-      </SectionHeader>
-
-      <PageBody className="gap-2">
-        <div className="flex justify-end">
-          <Link
-            href="/sites/new"
-            className={buttonVariants({ variant: "success" })}
-          >
+      <SectionHeader
+        action={
+          <Link href="/sites/new" className={buttonVariants()}>
             <PlusIcon data-icon="inline-start" />
             Add Site
           </Link>
-        </div>
+        }
+      >
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">
+          Sites
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Origins monitored with the Chrome UX Report.
+        </p>
+      </SectionHeader>
 
+      <PageBody className="gap-4">
         {sites.length === 0 ? (
           <Card>
             <CardHeader>
@@ -46,13 +48,13 @@ export default async function HomePage() {
             </CardHeader>
           </Card>
         ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
             {sites.map((site) => (
               <li
                 key={site.id}
                 className="relative transition-colors hover:bg-muted/40"
               >
-                <div className="flex items-center gap-3 px-3 py-2.5">
+                  <div className="flex items-center gap-3 px-4 py-3.5">
                   <Link
                     href={`/sites/${site.id}`}
                     className="flex min-w-0 flex-1 items-center gap-3 after:absolute after:inset-0"

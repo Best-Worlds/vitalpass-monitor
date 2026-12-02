@@ -41,17 +41,17 @@ export default async function SitePage({
   return (
     <SnapshotRefreshProvider>
       <StickyPageShell title={site.name}>
-        <SectionHeader back={<BackLink href="/">Back to Sites</BackLink>}>
-          <h1 className="text-2xl font-semibold tracking-tight">{site.name}</h1>
+        <SectionHeader
+          back={<BackLink href="/">Back to Sites</BackLink>}
+          action={<DeleteSiteButton siteId={site.id} />}
+        >
+          <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">
+            {site.name}
+          </h1>
+          <p className="truncate text-sm text-muted-foreground">{site.origin}</p>
         </SectionHeader>
 
         <PageBody className="gap-6">
-          <div className="flex w-full items-center justify-between gap-4">
-            <p className="min-w-0 truncate text-sm text-muted-foreground">
-              {site.origin}
-            </p>
-            <DeleteSiteButton siteId={site.id} />
-          </div>
 
           <Card className="gap-0 pt-0">
             <CardHeader variant="metal">

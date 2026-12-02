@@ -13,7 +13,7 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(login, initialState);
 
   return (
-    <form action={action} className="flex max-w-sm flex-col gap-4">
+    <form action={action} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Label htmlFor="email">Email</Label>
         <Input
@@ -39,7 +39,7 @@ export function LoginForm() {
           {state.error}
         </p>
       ) : null}
-      <Button type="submit" disabled={pending} className="w-fit">
+      <Button type="submit" disabled={pending} className="mt-1 w-full">
         {pending ? "Signing in…" : "Sign in"}
       </Button>
     </form>

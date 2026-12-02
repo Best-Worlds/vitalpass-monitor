@@ -56,7 +56,7 @@ export function CruxScopeTabList({
       role="tablist"
       aria-label="CrUX scope"
       className={cn(
-        "flex w-fit gap-1 rounded-lg border bg-background",
+        "flex w-fit gap-1 rounded-lg border border-border bg-muted/80 p-1",
         compact ? "p-0.5" : "p-1",
         className,
       )}
@@ -78,7 +78,7 @@ export function CruxScopeTabList({
                 ? "px-2.5 py-1 text-xs"
                 : "px-3 py-1.5 text-sm",
               selected
-                ? "bg-muted text-foreground"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

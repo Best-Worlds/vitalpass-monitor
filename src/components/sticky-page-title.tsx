@@ -85,14 +85,14 @@ export function StickyPageShell({
       {children}
       <div
         className={cn(
-          "fixed inset-x-0 top-0 z-50 border-b border-gray-300/70 bg-gray-200 transition-[transform,opacity] duration-200",
+          "fixed top-14 right-0 left-(--app-sidebar-width) z-50 border-b border-border bg-background/95 backdrop-blur-sm transition-[transform,opacity] duration-200 md:top-0",
           visible
             ? "translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-full opacity-0",
         )}
         aria-hidden={!visible}
       >
-        <div className="mx-auto flex h-12 w-full max-w-5xl items-center justify-between gap-3 px-4">
+        <div className="mx-auto flex h-12 w-full max-w-6xl items-center justify-between gap-3 px-6">
           <p className="min-w-0 truncate text-sm font-semibold tracking-tight">
             {title}
           </p>
