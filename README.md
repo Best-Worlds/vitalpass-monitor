@@ -95,3 +95,4 @@ GitHub Actions secrets:
 | --- | --- |
 | `DEPLOY_HOST` | Droplet public IPv4 |
 | `DEPLOY_SSH_KEY` | Private key authorized for `root` on the droplet |
+| `SLACK_WEBHOOK_URL` | Incoming Webhook URL. When set, deploy writes it into the server `.env`. |

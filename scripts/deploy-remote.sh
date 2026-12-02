@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs on the droplet after GitHub Actions syncs the tree.
-# Preserves .env. Does not seed (would reset the admin password).
+# Preserves .env, then upserts SLACK_WEBHOOK_URL when the secret is set.
+# Does not seed (would reset the admin password).
 set -euo pipefail
 
 APP="${APP:-/opt/vitalpass}"
@@ -10,6 +11,43 @@ if [[ ! -f .env ]]; then
   echo "missing $APP/.env — create it on the server before deploying" >&2
   exit 1
 fi
+
+apply_slack_webhook() {
+  local raw="${SLACK_WEBHOOK_URL_B64:-}"
+  if [[ -z "$raw" ]]; then
+    echo "==> slack webhook unchanged"
+    return
+  fi
+
+  local value
+  value="$(printf '%s' "$raw" | base64 -d)"
+  if [[ -z "$value" || "$value" == *$'\n'* ]]; then
+    echo "SLACK_WEBHOOK_URL is empty or invalid" >&2
+    exit 1
+  fi
+
+  local tmp
+  tmp="$(mktemp)"
+  awk -v value="$value" '
+    BEGIN { updated = 0 }
+    /^SLACK_WEBHOOK_URL=/ {
+      print "SLACK_WEBHOOK_URL=\"" value "\""
+      updated = 1
+      next
+    }
+    { print }
+    END {
+      if (!updated) {
+        print "SLACK_WEBHOOK_URL=\"" value "\""
+      }
+    }
+  ' .env > "$tmp"
+  chmod --reference=.env "$tmp"
+  mv "$tmp" .env
+  echo "==> slack webhook updated"
+}
+
+apply_slack_webhook
 
 echo "==> postgres"
 docker compose up -d --remove-orphans

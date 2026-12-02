@@ -48,7 +48,12 @@ jobs:
       - name: Migrate, build, restart
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
+          slack_b64=""
+          if [ -n "$SLACK_WEBHOOK_URL" ]; then
+            slack_b64="$(printf '%s' "$SLACK_WEBHOOK_URL" | base64 -w0)"
+          fi
           ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o IdentitiesOnly=yes \
             "root@${DEPLOY_HOST}" \
-            "chmod +x /opt/vitalpass/scripts/deploy-remote.sh && bash /opt/vitalpass/scripts/deploy-remote.sh"
+            "chmod +x /opt/vitalpass/scripts/deploy-remote.sh && SLACK_WEBHOOK_URL_B64='${slack_b64}' bash /opt/vitalpass/scripts/deploy-remote.sh"
