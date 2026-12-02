@@ -13,7 +13,7 @@ export function SiteForm() {
   const [state, action, pending] = useActionState(createSite, initialState);
 
   return (
-    <form action={action} className="flex max-w-md flex-col gap-4">
+    <form action={action} className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Name</Label>
         <Input id="name" name="name" required placeholder="Storefront" />

@@ -4,18 +4,23 @@ import { cn } from "@/lib/utils";
 
 export function SectionHeader({
   back,
+  action,
   children,
   className,
 }: {
   back?: ReactNode;
+  action?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <div data-section-header className={cn("w-full bg-gray-200", className)}>
-      <div className="mx-auto flex w-full max-w-5xl flex-col items-start gap-3 px-4 py-4 pt-5">
-        <div className="flex min-h-7 items-center">{back}</div>
-        {children}
+    <div data-section-header className={cn("w-full", className)}>
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-6 pt-8">
+        {back ? <div className="flex min-h-7 items-center">{back}</div> : null}
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-col gap-1">{children}</div>
+          {action ? <div className="shrink-0">{action}</div> : null}
+        </div>
       </div>
     </div>
   );

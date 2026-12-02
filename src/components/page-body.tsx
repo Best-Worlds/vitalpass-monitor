@@ -12,7 +12,7 @@ export function PageBody({
   return (
     <div
       className={cn(
-        "mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-8",
+        "mx-auto flex w-full max-w-6xl flex-1 flex-col px-6 pt-5 pb-10",
         className,
       )}
     >
