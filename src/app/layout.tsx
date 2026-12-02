@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
 
 import { auth } from "@/auth";
+import { AppSidebar } from "@/components/app-sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { UserMenu } from "@/components/user-menu";
 
 import "./globals.css";
 
@@ -48,20 +47,20 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-svh flex-col bg-background">
         <TooltipProvider>
-          <header className="bg-slate-950 text-slate-50">
-            <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
-              <Link
-                href="/"
-                className="text-sm font-semibold tracking-tight text-slate-50"
-              >
-                VitalPass
-              </Link>
-              {user?.email ? <UserMenu email={user.email} /> : null}
+          {user?.email ? (
+            <div className="flex min-h-svh flex-col [--app-sidebar-width:0px] md:flex-row md:[--app-sidebar-width:15rem]">
+              <AppSidebar email={user.email} />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <main className="flex w-full flex-1 flex-col">{children}</main>
+              </div>
             </div>
-          </header>
-          <main className="flex w-full flex-1 flex-col">{children}</main>
+          ) : (
+            <main className="flex min-h-svh w-full flex-1 flex-col [--app-sidebar-width:0px]">
+              {children}
+            </main>
+          )}
           <Toaster />
         </TooltipProvider>
       </body>

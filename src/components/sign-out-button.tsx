@@ -1,5 +1,7 @@
 "use client";
 
+import type { ComponentProps } from "react";
+
 import { logout } from "@/server/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,14 +16,22 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export function SignOutButton({ className }: { className?: string }) {
+export function SignOutButton({
+  className,
+  variant = "outline",
+  size = "sm",
+}: {
+  className?: string;
+  variant?: ComponentProps<typeof Button>["variant"];
+  size?: ComponentProps<typeof Button>["size"];
+}) {
   return (
     <AlertDialog>
       <AlertDialogTrigger
         render={
           <Button
-            variant="outline"
-            size="sm"
+            variant={variant}
+            size={size}
             type="button"
             className={className}
           />

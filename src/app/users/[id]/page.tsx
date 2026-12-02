@@ -5,6 +5,7 @@ import { BackLink } from "@/components/back-link";
 import { PageBody } from "@/components/page-body";
 import { SectionHeader } from "@/components/section-header";
 import { UserForm } from "@/components/user-form";
+import { Card, CardContent } from "@/components/ui/card";
 import { getUser } from "@/server/users";
 
 export default async function EditUserPage({
@@ -22,14 +23,20 @@ export default async function EditUserPage({
   return (
     <>
       <SectionHeader back={<BackLink href="/users">Back to Users</BackLink>}>
-        <h1 className="text-2xl font-semibold tracking-tight">Edit user</h1>
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">
+          Edit user
+        </h1>
       </SectionHeader>
 
       <PageBody className="gap-6">
-        <UserForm
-          user={user}
-          allowDelete={session?.user?.id !== user.id}
-        />
+        <Card className="max-w-lg [--card-spacing:--spacing(8)]">
+          <CardContent>
+            <UserForm
+              user={user}
+              allowDelete={session?.user?.id !== user.id}
+            />
+          </CardContent>
+        </Card>
       </PageBody>
     </>
   );

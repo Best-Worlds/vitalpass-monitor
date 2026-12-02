@@ -2,7 +2,6 @@ import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
 import { auth } from "@/auth";
-import { BackLink } from "@/components/back-link";
 import { DeleteUserButton } from "@/components/delete-user-button";
 import { PageBody } from "@/components/page-body";
 import { SectionHeader } from "@/components/section-header";
@@ -23,21 +22,20 @@ export default async function UsersPage() {
 
   return (
     <>
-      <SectionHeader back={<BackLink href="/">Back to Sites</BackLink>}>
-        <h1 className="text-2xl font-semibold tracking-tight">Users</h1>
-      </SectionHeader>
-
-      <PageBody className="gap-2">
-        <div className="flex justify-end">
-          <Link
-            href="/users/new"
-            className={buttonVariants({ variant: "success" })}
-          >
+      <SectionHeader
+        action={
+          <Link href="/users/new" className={buttonVariants()}>
             <PlusIcon data-icon="inline-start" />
             Add User
           </Link>
-        </div>
+        }
+      >
+        <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">
+          Users
+        </h1>
+      </SectionHeader>
 
+      <PageBody className="gap-4">
         {users.length === 0 ? (
           <Card>
             <CardHeader>
@@ -48,13 +46,13 @@ export default async function UsersPage() {
             </CardHeader>
           </Card>
         ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
             {users.map((user) => (
               <li
                 key={user.id}
                 className="relative transition-colors hover:bg-muted/40"
               >
-                <div className="flex items-center justify-between gap-4 px-3 py-2.5">
+                <div className="flex items-center justify-between gap-4 px-4 py-3.5">
                   <Link
                     href={`/users/${user.id}`}
                     className="flex min-w-0 flex-1 items-baseline gap-3 after:absolute after:inset-0"
