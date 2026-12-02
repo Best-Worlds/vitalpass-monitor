@@ -26,11 +26,10 @@ export default async function EditUserPage({
         <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">
           Edit user
         </h1>
-        <p className="truncate text-sm text-muted-foreground">{user.email}</p>
       </SectionHeader>
 
       <PageBody className="gap-6">
-        <Card className="max-w-md">
+        <Card className="max-w-lg [--card-spacing:--spacing(8)]">
           <CardContent>
             <UserForm
               user={user}

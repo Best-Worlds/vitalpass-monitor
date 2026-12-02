@@ -11,13 +11,10 @@ export default function NewSitePage() {
         <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">
           Add Site
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Add an origin to start storing CrUX snapshots.
-        </p>
       </SectionHeader>
 
       <PageBody className="gap-6">
-        <Card className="max-w-md">
+        <Card className="max-w-lg [--card-spacing:--spacing(8)]">
           <CardContent>
             <SiteForm />
           </CardContent>

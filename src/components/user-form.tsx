@@ -27,8 +27,8 @@ export function UserForm({ user, allowDelete = false }: UserFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
-    <div className="flex flex-col gap-4">
-      <form id="user-form" action={formAction} className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
+      <form id="user-form" action={formAction} className="flex flex-col gap-5">
         {user ? <input type="hidden" name="id" value={user.id} /> : null}
         <div className="flex flex-col gap-2">
           <Label htmlFor="name">Name</Label>

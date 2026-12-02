@@ -32,9 +32,6 @@ export default async function HomePage() {
         <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">
           Sites
         </h1>
-        <p className="text-sm text-muted-foreground">
-          Origins monitored with the Chrome UX Report.
-        </p>
       </SectionHeader>
 
       <PageBody className="gap-4">

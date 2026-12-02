@@ -33,9 +33,6 @@ export default async function UsersPage() {
         <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">
           Users
         </h1>
-        <p className="text-sm text-muted-foreground">
-          People who can sign in to VitalPass.
-        </p>
       </SectionHeader>
 
       <PageBody className="gap-4">
